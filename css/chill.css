@@ -1,0 +1,21 @@
+/* Chill-only visual settings. Keep these controls separate from shared styles. */
+
+:root {
+  /* Change this stack to adjust the companion bubble typeface. */
+  --chill-bubble-font: Arial, Helvetica, sans-serif;
+
+  /* Bubble text scale and character. */
+  --chill-bubble-size: 18px;
+  --chill-bubble-line-height: 1.4;
+  --chill-bubble-weight: 500;
+  --chill-bubble-style: normal;
+}
+
+/* This Chill-specific selector overrides the shared bubble sizing rule. */
+.chill-body .companion-bubble {
+  font-family: var(--chill-bubble-font);
+  font-size: var(--chill-bubble-size);
+  font-weight: var(--chill-bubble-weight);
+  font-style: var(--chill-bubble-style);
+  line-height: var(--chill-bubble-line-height);
+}

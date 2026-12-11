@@ -17,7 +17,7 @@
     <audio id="rain-audio" src="https://pub-d63cfb891fec4a8e9824d862eda97f51.r2.dev/rain.mp3" loop preload="none"></audio>
     <div id="achievement-toasts" class="achievement-toasts" aria-live="polite" aria-atomic="false"></div>
     <dialog id="achievements-dialog" class="settings-dialog achievements-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close achievements">×</button><p class="eyebrow">MILESTONES</p><h2>Achievements</h2><p id="achievement-summary">0 unlocked</p><div id="achievement-gallery" class="achievement-gallery"></div></form></dialog>
-    <dialog id="secret-ending-dialog" class="secret-ending-dialog"><form method="dialog"><p class="eyebrow">THE LAST SURVIVOR</p><h2>Somehow,<br><em>we're still here.</em></h2><p>The semester kept coming. You kept showing up in small ways. That counts as a kind of victory.</p><button class="primary-button">Back to the hideout <span aria-hidden="true">↗</span></button></form></dialog>`;
+    <dialog id="secret-ending-dialog" class="secret-ending-dialog"><form method="dialog"><p class="eyebrow">THE LAST SURVIVOR</p><h2>Somehow,<br><em>we're still here.</em></h2><p>The semester kept coming. You kept showing up in small ways. That counts as a kind of victory.</p><button class="primary-button">Back</button></form></dialog>`;
 
   const prefs = () => SAStorage.get().preferences;
   const clock = document.querySelector('#clock');

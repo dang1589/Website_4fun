@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000">
+  <meta name="description" content="Sparkling Sparkling Sparkling.">
+  <title>Christmas Tree.</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      background: #000;
+      color: #bbb;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 50%, #070b12 0%, #000 85%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    #back-tools {
+      position: fixed;
+      z-index: 20;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(12,16,24,.78);
+      border: 1px solid rgba(255,255,255,.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    #back-tools a, #settings-button { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; color: #e2e8f0; font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-decoration: none; background: transparent; border: 0; }
+    #back-tools a { padding: 0 13px; }
+    #settings-button { width: 40px; border-left: 1px solid rgba(255,255,255,.18); cursor: pointer; font-size: 15px; }
+
+    #hud {
+      position: fixed;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(12, 16, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 10;
+      white-space: nowrap;
+      max-width: calc(100vw - 12px);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn:active {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn.active {
+      border-color: rgba(255, 205, 70, 0.55);
+      color: #ffd56b;
+    }
+
+    .kbd-hint {
+      font-size: 11px;
+      color: #7c8798;
+      padding: 0 6px;
+    }
+
+    .kbd-hint span {
+      color: #cbd5e1;
+    }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 720px) {
+      .kbd-hint {
+        display: none;
+      }
+      .btn {
+        font-size: 11px;
+        padding: 8px 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="back-tools"><a href="./index.html" aria-label="Back">← BACK</a><button id="settings-button" type="button" aria-label="Open settings" title="Settings">⚙</button></div>
+  <div id="stage">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <div id="hud">
+    <button class="btn" id="btn-pause" type="button">Pause</button>
+    <button class="btn" id="btn-replay" type="button">Replay</button>
+    <button class="btn active" id="btn-spin" type="button">Spin</button>
+    <button class="btn active" id="btn-text" type="button">Text</button>
+    <div class="kbd-hint">
+      <span>SPACE</span> pause &middot; <span>R</span> replay &middot; <span>T</span> text &middot; <span>B</span> bg &middot; <span>DRAG</span> spin
+    </div>
+  </div>
+
+  <div id="shared-tools"></div>
+  <p id="clock-sync-status" hidden></p>
+  <script src="./js/quotes.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/site.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/christmas_tree.js"></script>
+
+</body>
+</html>

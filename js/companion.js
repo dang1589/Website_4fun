@@ -6,6 +6,12 @@
   const sprite = document.querySelector('#companion-sprite');
   const bubble = document.querySelector('#companion-message');
   const sleepZ = document.querySelector('#sleep-z');
+  const encouragement = [
+    'Fk off to bed.',
+    'Dont fk touch me.',
+    'Go DM me.',
+    'Water, and foods.'
+  ];
   const saved = SAStorage.get().companion || {};
   const companion = { interactions: 0, snacks: 0, friendship: 0, togetherSeconds: 0, look: 'moss', unlockedLooks: ['moss'], ...saved };
   let direction = 1;
@@ -155,7 +161,7 @@
     creature.dataset.motion = 'jumping';
     setSprite('jump');
     SAStorage.update({ companion });
-    say(['Hi. resume your studies', 'Guten Taggg.', 'Dont click me!!!!.'][randomInt(0, 2)]);
+    say(['Fk off to bed.', 'Dont fk touch me unless you go to sleep.','Go DM me.', 'Guten Taggg.','Water, and foods. REMEMBER THAT', 'Dont click me!!!!.'][randomInt(0, 2)]);
     phaseTimer = window.setTimeout(() => {
       creature.dataset.motion = 'idle';
       setSprite('idle');
