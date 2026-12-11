@@ -1,3 +1,3 @@
 JUST READ THE CODES
 
-Copyrighted music are being used, pls rm mz Cloudflare R2 links for further developments
+This project is for personal, non-commercial use. The code is licensed under MIT, while any third-party audio files remain the property of their respective copyright holders and are not licensed for redistribution.
