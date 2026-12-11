@@ -10,10 +10,14 @@
   const trackSelect = document.querySelector('#ambient-track');
   const musicAudio = document.querySelector('#music-audio');
   let settings = SAStorage.get().audio;
+
+  const WORKER_BASE_URL = "https://audio-stream.vminhdang3.workers.dev";
+
   const ambienceTracks = {
-    rain: 'https://pub-d63cfb891fec4a8e9824d862eda97f51.r2.dev/rain.mp3',
-    christmas: 'https://pub-d63cfb891fec4a8e9824d862eda97f51.r2.dev/christmas_music.mp3'
+    rain: `${WORKER_BASE_URL}/?track=rain.mp3`,
+    christmas: `${WORKER_BASE_URL}/?track=christmas_music.mp3`,
   };
+  
   const savedTrack = SAStorage.get().preferences.ambientTrack;
   let activeTrack = Object.prototype.hasOwnProperty.call(ambienceTracks, savedTrack)
     ? savedTrack
