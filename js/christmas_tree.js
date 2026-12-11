@@ -985,7 +985,7 @@
     const btnBg = document.getElementById("btn-bg");
 
     function syncButtons() {
-      btnText.classList.toggle("active", state.showText);
+      if (btnText) btnText.classList.toggle("active", state.showText);
       if (btnBg) {
         btnBg.classList.toggle("active", state.showText && state.showBackdrop);
         btnBg.style.opacity = state.showText ? "1" : "0.4";
@@ -995,8 +995,10 @@
 
     function togglePause() {
       state.paused = !state.paused;
-      btnPause.textContent = state.paused ? "Resume" : "Pause";
-      btnPause.classList.toggle("active", state.paused);
+      if (btnPause) {
+        btnPause.textContent = state.paused ? "Resume" : "Pause";
+        btnPause.classList.toggle("active", state.paused);
+      }
     }
 
     function replayScene() {
@@ -1006,7 +1008,7 @@
 
     function toggleAutoSpin() {
       state.autoSpin = !state.autoSpin;
-      btnSpin.classList.toggle("active", state.autoSpin);
+      if (btnSpin) btnSpin.classList.toggle("active", state.autoSpin);
     }
 
     function toggleText() {
@@ -1020,10 +1022,10 @@
       syncButtons();
     }
 
-    btnPause.addEventListener("click", togglePause);
-    btnReplay.addEventListener("click", replayScene);
-    btnSpin.addEventListener("click", toggleAutoSpin);
-    btnText.addEventListener("click", toggleText);
+    btnPause?.addEventListener("click", togglePause);
+    btnReplay?.addEventListener("click", replayScene);
+    btnSpin?.addEventListener("click", toggleAutoSpin);
+    btnText?.addEventListener("click", toggleText);
     btnBg?.addEventListener("click", toggleBackdrop);
 
     window.addEventListener("keydown", (e) => {

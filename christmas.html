@@ -62,7 +62,11 @@
       border: 1px solid rgba(255,255,255,.18);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
+      opacity: .12;
+      transition: opacity .2s ease;
     }
+
+    #back-tools:hover, #back-tools:focus-within { opacity: .9; }
 
     #back-tools a, #settings-button { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; color: #e2e8f0; font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-decoration: none; background: transparent; border: 0; }
     #back-tools a { padding: 0 13px; }
@@ -85,7 +89,11 @@
       z-index: 10;
       white-space: nowrap;
       max-width: calc(100vw - 12px);
+      opacity: .12;
+      transition: opacity .2s ease;
     }
+
+    #hud:hover, #hud:focus-within { opacity: .9; }
 
     .btn {
       appearance: none;
@@ -126,9 +134,8 @@
     }
 
     @media (hover: none) and (pointer: coarse), (max-width: 720px) {
-      .kbd-hint {
-        display: none;
-      }
+      #hud { flex-wrap: wrap; justify-content: center; white-space: normal; }
+      .kbd-hint { width: 100%; text-align: center; font-size: 9px; white-space: normal; }
       .btn {
         font-size: 11px;
         padding: 8px 9px;
@@ -136,17 +143,14 @@
     }
   </style>
 </head>
-<body>
+<body class="christmas-page">
   <div id="back-tools"><a href="./index.html" aria-label="Back">← BACK</a><button id="settings-button" type="button" aria-label="Open settings" title="Settings">⚙</button></div>
   <div id="stage">
     <canvas id="canvas"></canvas>
   </div>
 
   <div id="hud">
-    <button class="btn" id="btn-pause" type="button">Pause</button>
-    <button class="btn" id="btn-replay" type="button">Replay</button>
-    <button class="btn active" id="btn-spin" type="button">Spin</button>
-    <button class="btn active" id="btn-text" type="button">Text</button>
+    <button class="btn" id="ambient-mute" type="button" aria-label="Mute background sound">Mute</button>
     <div class="kbd-hint">
       <span>SPACE</span> pause &middot; <span>R</span> replay &middot; <span>T</span> text &middot; <span>B</span> bg &middot; <span>DRAG</span> spin
     </div>
