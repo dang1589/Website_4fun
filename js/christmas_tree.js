@@ -1,57 +1,83 @@
-// =========================================================================
-    // 1. CURVED 3D TEXT & DARK BACKDROP SETTINGS  (Edit anything here!)
-    // =========================================================================
     const TEXT_CONFIG = {
-      // --- A. Visibility & Message ---
-      enabled: true,                        // true = show text on load (toggle anytime with T / Text button)
-      message: "MERRY CHRISTMAS :3", // Supports ANY symbols (:3, :?, <3), accents, AND \n for 2 lines!
-                                            // Tip: Try "MERRY CHRISTMAS\nNGUYEN :3" for even bigger letters on mobile
-      rotateWithScene: false,               // false = faces viewer with gentle sway; true = spins 360° with the tree
-      swayAmplitude: 0.055,                 // Gentle left-right 3D rock in radians when rotateWithScene is false (0 = still)
+      enabled: true,
+      message: "MERRY CHRISTMAS :3",
+      rotateWithScene: false,
+      swayAmplitude: 0.055,
 
-      // --- B. 3D Position (X, Y, Z) & Inward Curve Shape ---
-      offsetX: 0.0,                         // X position: 0.0 = center, negative = LEFT, positive = RIGHT
-      heightY: 0.8,                         // Y position: ground = -1.2, tree tip = +1.3, star = +1.43 (higher = UP)
-      centerZ: 1.52,                        // Z position: larger = closer to camera, smaller = deeper into tree
-      arcRadius: 5,                       // Inward curve radius: smaller (1.4) = tighter bend, larger (3.5) = flatter
-      maxArcDegrees: 94,                    // Maximum horizontal wrap angle in degrees
-      letterHeight: 0.20,                   // World-space height of each line of text (try 0.24 - 0.34)
-      extrudeDepth: 0.055,                  // 3D thickness of the letter drop-shadow layer (0 = flat letters)
+      offsetX: 0.0,
+      heightY: 0.8,
+      centerZ: 1.52,
+      arcRadius: 5,
+      maxArcDegrees: 94,
+      letterHeight: 0.25,
+      extrudeDepth: 0.055,
 
-      // --- C. Readability & Font Crispness Tweaks ---
-      letterSpacing: 1.8,                   // Extra gap (px) between characters so letters never merge together (try 2 - 5)
-      strokeThicken: 0.005,                  // Extra bold outline thickness (px) on font strokes (try 0.8 - 1.8)
-      textCellFill: 100,                    // Brightness of non-stroke pixels inside text ASCII cells (97 = airy ASCII, 192 = crisp/bold, 240 = nearly solid)
+      letterSpacing: 1.8,
+      strokeThicken: 0.005,
+      textCellFill: 100,
 
-      // --- D. Letter Colors [Red, Green, Blue] (0 to 255) ---
-      frontColor: [255, 255, 255],          // Crisp snow white front face
-      backColor: [25, 42, 95],              // Deep navy 3D letter shadow behind the white strokes
-      letterTwinkle: false,                 // Keep false for sharpest readability (set true for gentle shimmer)
+      frontColor: [255, 255, 255],
+      backColor: [25, 42, 95],
+      letterTwinkle: false,
 
-      // --- E. Auto-Sizing Dark Curved Background Ribbon ---
-      backdropEnabled: true,                // true = dark curved plaque behind text (toggle live with B shortcut)
-      backdropColor: [10, 14, 28],          // Deep midnight fill [R, G, B] behind the letters
-      backdropBorderEnabled: true,          // true = thin border trim around the dark ribbon
-      backdropBorderColor: [220, 175, 70],  // Gold trim color [R, G, B]
-      backdropBorderThickness: 0.020,       // Border thickness in world units
-      backdropPadX: 0.16,                   // Extra dark margin on LEFT & RIGHT ends of text
-      backdropPadY: 0.14,                   // Extra dark margin ABOVE & BELOW text
-      backdropGap: 0.06,                    // Safety gap behind letter shadow so backdrop never clips into text
+      backdropEnabled: true,
+      backdropColor: [10, 14, 28],
+      backdropBorderEnabled: true,
+      backdropBorderColor: [220, 175, 70],
+      backdropBorderThickness: 0.020,
+      backdropPadX: 0.16,
+      backdropPadY: 0.14,
+      backdropGap: 0.06,
 
-      // --- F. Build-Up Choreography Timing (in seconds) ---
-      buildStart: 3.5,                      // When the dark ribbon & letters begin appearing
-      buildDuration: 1.7,                   // How long the inward sweep from edges -> center takes
+      buildStart: 3.5,
+      buildDuration: 1.7,
+      seed: 101,
     };
 
-    // =========================================================================
-    // 2. GRID, CAMERA & SCENE CONSTANTS
-    // =========================================================================
-    const CW = 5;                     // Glyph cell width in pixels
-    const CH = 7;                     // Glyph cell height in pixels
-    const ROWS = 115;                 // Fixed vertical grid rows (115 * 7 = 805px)
-    const H = ROWS * CH;              // 805px vertical canvas height
-    const MIN_COLS = 161;             // 805px width (1:1 aspect ratio for portrait mobile)
-    const MAX_COLS = 286;             // 1430px width (16:9 widescreen for desktop / landscape)
+    const COUNTDOWN_CONFIG = {
+      enabled: true,
+      message: "",
+      rotateWithScene: false,
+      swayAmplitude: 0.055,
+
+      offsetX: 0.0,
+      heightY: 0.29,            
+      centerZ: 1.52,
+      arcRadius: 5,
+      maxArcDegrees: 94,
+      letterHeight: 0.2,       
+      extrudeDepth: 0.015,      
+
+      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+      letterSpacing: 4,       
+      strokeThicken: 0,         
+      textCellFill: 150,        
+
+      frontColor: [255, 215, 100],
+      backColor: [25, 42, 95],
+      letterTwinkle: false,
+
+      backdropEnabled: true,
+      backdropColor: [10, 14, 28],
+      backdropBorderEnabled: true,
+      backdropBorderColor: [220, 175, 70],
+      backdropBorderThickness: 0.016,
+      backdropPadX: 0.12,
+      backdropPadY: 0.08,
+      backdropGap: 0.055,
+      backdropTemplate: "00D 00H 00m 00s",
+
+      buildStart: 3.95,
+      buildDuration: 1.4,
+      seed: 2026,
+    };
+
+    const CW = 5;
+    const CH = 7;
+    const ROWS = 115;
+    const H = ROWS * CH;
+    const MIN_COLS = 161;
+    const MAX_COLS = 286;
 
     const TREE_H = 2.5;
     const TREE_R = 1.15;
@@ -59,7 +85,7 @@
     const TIERS = 5;
 
     const CAM_DIST = 9.0;
-    const FOCAL = (2250.0 * H) / 900; // Anchored to H so 3D scale stays identical on PC and mobile
+    const FOCAL = (2250.0 * H) / 900;
     const TILT = 0.22;
 
     const GOLD = [255, 205, 70];
@@ -73,7 +99,6 @@
       [170, 90, 230],
     ];
 
-    // Gifts: [angle(deg), distance, [sx, sy, sz], yaw(deg), boxColor, ribbonColor, delay]
     const GIFTS = [
       [200, 1.20, [0.55, 0.42, 0.50],  25, [150, 100, 210], GOLD, 0.00],
       [250, 1.05, [0.42, 0.55, 0.42], -15, [60, 170, 90],   RED,  0.25],
@@ -83,7 +108,6 @@
       [140, 1.10, [0.38, 0.30, 0.38],  20, RED,             GOLD, 1.25],
     ];
 
-    // Widescreen border pine trees: [angle(deg), radius, height, baseRadius, tiers, delay]
     const BORDER_TREES = [
       [ 22, 3.05, 1.30, 0.52, 4, 2.1],
       [ 58, 3.55, 1.45, 0.58, 4, 2.5],
@@ -97,7 +121,6 @@
       [348, 3.50, 1.32, 0.52, 4, 3.7],
     ];
 
-    // Widescreen border candy-cane lanterns: [angle(deg), radius, height, delay]
     const LANTERNS = [
       [ 40, 2.25, 0.62, 4.0],
       [115, 2.35, 0.58, 4.3],
@@ -106,9 +129,6 @@
       [332, 2.25, 0.62, 5.2],
     ];
 
-    // =========================================================================
-    // 3. DETERMINISTIC SEEDED PRNG & MATH HELPERS
-    // =========================================================================
     function createRng(seed) {
       let a = seed >>> 0;
       return function random() {
@@ -131,9 +151,6 @@
       return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
     }
 
-    // =========================================================================
-    // 4. POINT CLOUD BUILDER (Shared by Scene, Curved Text, & Dark Backdrop)
-    // =========================================================================
     function treeRadius(h, maxR = TREE_R, tiers = TIERS) {
       const frac = (h * tiers) % 1.0;
       return maxR * (1 - h) * (0.62 + 0.38 * (1 - frac));
@@ -194,13 +211,9 @@
       }
     }
 
-    // =========================================================================
-    // 5. MAIN SCENE GEOMETRY (Tree, Gifts, Snowfield, Forest & Lanterns)
-    // =========================================================================
     function buildScene() {
       const cloud = new Cloud();
 
-      // 1. Central snowy ground disc
       for (let i = 0; i < 34000; i++) {
         const r = 1.8 * Math.sqrt(rng());
         const a = rng() * 2 * Math.PI;
@@ -214,7 +227,6 @@
         );
       }
 
-      // 2. Extended widescreen snowy meadow & snowdrifts (fills 16:9 side wings)
       for (let i = 0; i < 28000; i++) {
         const r = Math.sqrt(1.75 * 1.75 + rng() * (4.35 * 4.35 - 1.75 * 1.75));
         const a = rng() * 2 * Math.PI;
@@ -235,7 +247,6 @@
         );
       }
 
-      // 3. Main tree trunk
       for (let i = 0; i < 120; i++) {
         const a = rng() * 2 * Math.PI;
         cloud.addPoint(
@@ -247,7 +258,6 @@
         );
       }
 
-      // 4. Main tree body
       for (let i = 0; i < 22000; i++) {
         const h = Math.pow(rng(), 0.85);
         const a = rng() * 2 * Math.PI;
@@ -264,7 +274,6 @@
         );
       }
 
-      // 5. Garland spiral
       const garlandH = new Float32Array(3500);
       for (let i = 0; i < 3500; i++) garlandH[i] = randUniform(0.07, 0.90);
       garlandH.sort();
@@ -283,7 +292,6 @@
         );
       }
 
-      // 6. Baubles
       for (let i = 0; i < 20; i++) {
         const h = randUniform(0.08, 0.85);
         const a = randUniform(0, 2 * Math.PI);
@@ -299,7 +307,6 @@
         );
       }
 
-      // 7. Star on top
       const cy = BASE_Y + TREE_H + 0.13;
       const twoPi5 = (2 * Math.PI) / 5;
       const pi5 = Math.PI / 5;
@@ -325,7 +332,6 @@
         }
       }
 
-      // 8. Gifts: boxes, crossed ribbons, and bows
       for (const [deg, dist, size, yawDeg, boxCol, ribCol, delay] of GIFTS) {
         const a = (deg * Math.PI) / 180;
         const yaw = (yawDeg * Math.PI) / 180;
@@ -389,7 +395,6 @@
         }
       }
 
-      // 9. Widescreen Border Forest: snow-dusted mini pine trees
       for (const [deg, dist, bHeight, bRad, bTiers, delay] of BORDER_TREES) {
         const ang = (deg * Math.PI) / 180;
         const cx = dist * Math.cos(ang);
@@ -437,7 +442,6 @@
         }
       }
 
-      // 10. Widescreen Border Candy-Cane Lantern Posts
       for (const [deg, dist, postH, delay] of LANTERNS) {
         const ang = (deg * Math.PI) / 180;
         const cx = dist * Math.cos(ang);
@@ -464,15 +468,14 @@
       return cloud.finish();
     }
 
-    // =========================================================================
-    // 6. HIGH-LEGIBILITY INWARD-CURVING 3D TEXT + DARK BACKDROP BUILDER
-    // =========================================================================
-    /**
-     * Renders cfg.message character-by-character with extra letter spacing &
-     * thickened bold strokes onto an offscreen canvas, then deterministically
-     * fills a 2x2 sub-grid per lit pixel so strokes stay sharp with zero holes.
-     */
-    function buildCurvedTextAndBackdrop(cfg) {
+    const sharedOffscreen = document.createElement("canvas");
+    const sharedOctx = sharedOffscreen.getContext("2d", { willReadFrequently: true });
+
+    function buildCurvedTextAndBackdrop(cfg, options = {}) {
+      const { skipBackdrop = false } = options;
+      const localRng = createRng(cfg.seed ?? 42);
+      const localUniform = (min, max) => min + (max - min) * localRng();
+
       const textCloud = new Cloud();
       const backdropCloud = new Cloud();
 
@@ -485,18 +488,17 @@
         return { textCloud: textCloud.finish(), backdropCloud: backdropCloud.finish() };
       }
 
-      // --- 1. Measure & rasterize every character with generous tracking ---
       const fontPx = 26;
       const spacing = cfg.letterSpacing ?? 3.5;
       const strokeW = cfg.strokeThicken ?? 1.35;
       const lineStep = Math.round(fontPx * 1.32);
-      const fontStack = `400 ${fontPx}px "Segoe UI", "Helvetica Neue", Arial, sans-serif`;
+      const family = cfg.fontFamily || '"Segoe UI", "Helvetica Neue", Arial, sans-serif';
+      const fontStack = `400 ${fontPx}px ${family}`;
 
-      const off = document.createElement("canvas");
-      const octx = off.getContext("2d", { willReadFrequently: true });
+      const off = sharedOffscreen;
+      const octx = sharedOctx;
       octx.font = fontStack;
 
-      // Measure each line width with manual character spacing
       function measureSpacedLine(line) {
         const chars = Array.from(line);
         let w = 0;
@@ -514,6 +516,7 @@
       off.width = Math.ceil(maxLineW) + pad * 2;
       off.height = Math.ceil(fontPx + (lines.length - 1) * lineStep) + pad * 2 + 8;
 
+      octx.clearRect(0, 0, off.width, off.height);
       octx.font = fontStack;
       octx.fillStyle = "#ffffff";
       octx.strokeStyle = "#ffffff";
@@ -522,7 +525,6 @@
       octx.textBaseline = "middle";
       octx.textAlign = "left";
 
-      // Draw each line centered horizontally, character by character
       const firstBaselineY = pad + fontPx * 0.55;
       for (let li = 0; li < lines.length; li++) {
         const chars = Array.from(lines[li]);
@@ -537,7 +539,6 @@
         }
       }
 
-      // Extract opaque ink pixels with a crisp alpha threshold (eliminates fuzzy edges)
       const pixels = octx.getImageData(0, 0, off.width, off.height).data;
       const litPixels = [];
       let minX = off.width, maxX = -1, minY = off.height, maxY = -1;
@@ -559,7 +560,6 @@
         return { textCloud: textCloud.finish(), backdropCloud: backdropCloud.finish() };
       }
 
-      // --- 2. Auto-fit curved span while protecting vertical letter height ---
       const inkW = Math.max(1, maxX - minX + 1);
       const inkH = Math.max(1, maxY - minY + 1);
       const centerY = (minY + maxY + 1) * 0.5;
@@ -576,7 +576,6 @@
       const arcRad = Math.min(maxArcRad, idealArcRad);
       const halfArc = arcRad * 0.5;
 
-      // Keep letters tall & legible even on long single-line strings (never squash below 86% height)
       const fitScale = idealArcRad > maxArcRad ? maxArcRad / idealArcRad : 1.0;
       const verticalScale = Math.max(0.86, fitScale);
       const pixelH = (targetWorldH * verticalScale) / refH;
@@ -589,7 +588,6 @@
         return [arcX - sinT * normalOffset, arcZ + cosT * normalOffset];
       }
 
-      // --- 3. Deterministic 2x2 sub-grid fill for crisp, pinhole-free letters ---
       const subOffsets = [
         [0.25, 0.25],
         [0.75, 0.25],
@@ -608,7 +606,6 @@
         const inwardProgress = 1.0 - Math.abs(uCenter);
         const baseT0 = cfg.buildStart + 0.12 + inwardProgress * cfg.buildDuration;
 
-        // A) Crisp bright front face (exact 2x2 sub-pixel coverage, zero random spillover)
         for (let s = 0; s < 4; s++) {
           const u = ((localX + subOffsets[s][0]) / inkW) * 2 - 1;
           const theta = u * halfArc;
@@ -620,12 +617,11 @@
             cfg.frontColor[0],
             cfg.frontColor[1],
             cfg.frontColor[2],
-            baseT0 + rng() * 0.08,
+            baseT0 + localRng() * 0.08,
             twinkleFlag
           );
         }
 
-        // B) Clean 3D drop-shadow extrusion behind the letters
         if (cfg.extrudeDepth > 0) {
           const u = ((localX + 0.5) / inkW) * 2 - 1;
           const theta = u * halfArc;
@@ -637,65 +633,76 @@
             cfg.backColor[0],
             cfg.backColor[1],
             cfg.backColor[2],
-            baseT0 + 0.05 + rng() * 0.08,
+            baseT0 + 0.05 + localRng() * 0.08,
             0
           );
         }
       }
 
-      // --- 4. Auto-Sizing Curved Dark Backdrop Ribbon ---
-      const padRad = cfg.backdropPadX / R;
-      const bgHalfArc = halfArc + padRad;
-      const bgHalfH = (inkH * pixelH) * 0.5 + cfg.backdropPadY;
-      const bgNormalOffset = -(cfg.extrudeDepth + cfg.backdropGap);
+      if (!skipBackdrop) {
+        let spanHalfArc = halfArc;
+        if (cfg.backdropTemplate) {
+          octx.font = fontStack;
+          const tmplW = measureSpacedLine(cfg.backdropTemplate);
+          const tmplIdealArc = (targetWorldH * (tmplW / refH)) / R;
+          const tmplHalfArc = Math.min(maxArcRad, tmplIdealArc) * 0.5;
+          spanHalfArc = Math.max(halfArc, tmplHalfArc);
+        }
 
-      const bgArcLength = R * (bgHalfArc * 2);
-      const bgTotalH = bgHalfH * 2;
-      const stepsU = Math.max(70, Math.ceil(bgArcLength * 120));
-      const stepsV = Math.max(20, Math.ceil(bgTotalH * 110));
+        const padRad = cfg.backdropPadX / R;
+        const bgHalfArc = spanHalfArc + padRad;
+        const bgHalfH = (inkH * pixelH) * 0.5 + cfg.backdropPadY;
+        const bgNormalOffset = -(cfg.extrudeDepth + cfg.backdropGap);
 
-      const borderW = cfg.backdropBorderEnabled ? cfg.backdropBorderThickness : 0;
-      const borderRad = borderW / R;
+        // Dense U/V grid so compact plaques never leave #000 pinholes
+        const bgArcLength = R * (bgHalfArc * 2);
+        const bgTotalH = bgHalfH * 2;
+        const stepsU = Math.max(115, Math.ceil(bgArcLength * 180));
+        const stepsV = Math.max(38, Math.ceil(bgTotalH * 175));
 
-      for (let iu = 0; iu <= stepsU; iu++) {
-        const u = (iu / stepsU) * 2 - 1;
-        const theta = u * bgHalfArc;
-        const distFromEdgeX = (1 - Math.abs(u)) * bgHalfArc;
+        const borderW = cfg.backdropBorderEnabled ? cfg.backdropBorderThickness : 0;
+        const borderRad = borderW / R;
 
-        const inwardProgress = 1.0 - Math.abs(u);
-        const bgBaseT0 = cfg.buildStart + inwardProgress * cfg.buildDuration;
+        for (let iu = 0; iu <= stepsU; iu++) {
+          const u = (iu / stepsU) * 2 - 1;
+          const theta = u * bgHalfArc;
+          const distFromEdgeX = (1 - Math.abs(u)) * bgHalfArc;
 
-        for (let iv = 0; iv <= stepsV; iv++) {
-          const v = (iv / stepsV) * 2 - 1;
-          const localY = v * bgHalfH;
-          const distFromEdgeY = bgHalfH - Math.abs(localY);
+          const inwardProgress = 1.0 - Math.abs(u);
+          const bgBaseT0 = cfg.buildStart + inwardProgress * cfg.buildDuration;
 
-          const cornerCut = cfg.backdropPadY * 0.35;
-          if (distFromEdgeX * R < cornerCut && distFromEdgeY < cornerCut) {
-            const dx = cornerCut - distFromEdgeX * R;
-            const dy = cornerCut - distFromEdgeY;
-            if (Math.hypot(dx, dy) > cornerCut) continue;
+          for (let iv = 0; iv <= stepsV; iv++) {
+            const v = (iv / stepsV) * 2 - 1;
+            const localY = v * bgHalfH;
+            const distFromEdgeY = bgHalfH - Math.abs(localY);
+
+            const cornerCut = cfg.backdropPadY * 0.35;
+            if (distFromEdgeX * R < cornerCut && distFromEdgeY < cornerCut) {
+              const dx = cornerCut - distFromEdgeX * R;
+              const dy = cornerCut - distFromEdgeY;
+              if (Math.hypot(dx, dy) > cornerCut) continue;
+            }
+
+            const isBorder =
+              borderW > 0 &&
+              (distFromEdgeY <= borderW || distFromEdgeX <= borderRad);
+
+            const jTheta = theta + (localRng() - 0.5) * ((bgHalfArc * 2) / stepsU) * 0.5;
+            const jY = cfg.heightY + localY + (localRng() - 0.5) * (bgTotalH / stepsV) * 0.5;
+            const [px, pz] = arcPoint(jTheta, bgNormalOffset + (isBorder ? 0.008 : 0));
+
+            const baseCol = isBorder ? cfg.backdropBorderColor : cfg.backdropColor;
+            const jitter = isBorder ? localUniform(0.94, 1.06) : localUniform(0.90, 1.10);
+
+            backdropCloud.addPoint(
+              px, jY, pz,
+              baseCol[0] * jitter,
+              baseCol[1] * jitter,
+              baseCol[2] * jitter,
+              bgBaseT0 + localRng() * 0.08,
+              0
+            );
           }
-
-          const isBorder =
-            borderW > 0 &&
-            (distFromEdgeY <= borderW || distFromEdgeX <= borderRad);
-
-          const jTheta = theta + (rng() - 0.5) * ((bgHalfArc * 2) / stepsU) * 0.5;
-          const jY = cfg.heightY + localY + (rng() - 0.5) * (bgTotalH / stepsV) * 0.5;
-          const [px, pz] = arcPoint(jTheta, bgNormalOffset + (isBorder ? 0.008 : 0));
-
-          const baseCol = isBorder ? cfg.backdropBorderColor : cfg.backdropColor;
-          const jitter = isBorder ? randUniform(0.94, 1.06) : randUniform(0.90, 1.10);
-
-          backdropCloud.addPoint(
-            px, jY, pz,
-            baseCol[0] * jitter,
-            baseCol[1] * jitter,
-            baseCol[2] * jitter,
-            bgBaseT0 + rng() * 0.08,
-            0
-          );
         }
       }
 
@@ -705,9 +712,29 @@
       };
     }
 
-    // =========================================================================
-    // 7. RENDERING GLYPHS (5x7 ASCII character masks drawn per canvas cell)
-    // =========================================================================
+    function getChristmasCountdownLabel(now = new Date()) {
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const day = now.getDate();
+
+      if (month === 11 && day === 25) {
+        return "IT'S CHRISTMAS! :3";
+      }
+
+      const targetYear = (month === 11 && day > 25) ? year + 1 : year;
+      const target = new Date(targetYear, 11, 25, 0, 0, 0, 0);
+      const diffMs = Math.max(0, target.getTime() - now.getTime());
+
+      const totalSec = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const minutes = Math.floor((totalSec % 3600) / 60);
+      const seconds = totalSec % 60;
+
+      const pad2 = (n) => (n < 10 ? `0${n}` : String(n));
+      return `${pad2(days)}D ${pad2(hours)}H ${pad2(minutes)}M ${pad2(seconds)}S`;
+    }
+
     const GLYPH_ROWS = {
       "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
       "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
@@ -732,9 +759,6 @@
       }
     }
 
-    // =========================================================================
-    // 8. WIDE-FIELD VOLUMETRIC SNOW STATE
-    // =========================================================================
     const NSNOW = 920;
     const snowX = new Float32Array(NSNOW);
     const snowY = new Float32Array(NSNOW);
@@ -750,9 +774,6 @@
       snowPhase[i] = randUniform(0, 6.28);
     }
 
-    // =========================================================================
-    // 9. RESPONSIVE 1:1 (MOBILE) <-> 16:9 (PC) CANVAS SETUP
-    // =========================================================================
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d", { alpha: false });
 
@@ -769,7 +790,7 @@
     let cellR = null;
     let cellG = null;
     let cellB = null;
-    let cellBgMul = null; // Per-cell background dimming multiplier (97 for scene, higher for crisp text)
+    let cellBgMul = null;
 
     function updateGridDimensions() {
       const vw = window.innerWidth || 1280;
@@ -802,11 +823,27 @@
     updateGridDimensions();
     window.addEventListener("resize", updateGridDimensions);
 
-    // =========================================================================
-    // 10. UNIFIED 3D POINT-CLOUD RENDERER
-    // =========================================================================
     const scene = buildScene();
     const { textCloud, backdropCloud } = buildCurvedTextAndBackdrop(TEXT_CONFIG);
+
+    let activeCountdownLabel = getChristmasCountdownLabel();
+    COUNTDOWN_CONFIG.message = activeCountdownLabel;
+    let {
+      textCloud: countdownTextCloud,
+      backdropCloud: countdownBackdropCloud,
+    } = buildCurvedTextAndBackdrop(COUNTDOWN_CONFIG);
+
+    function refreshCountdownIfNeeded() {
+      if (!COUNTDOWN_CONFIG.enabled) return;
+      const nextLabel = getChristmasCountdownLabel();
+      if (nextLabel === activeCountdownLabel) return;
+      activeCountdownLabel = nextLabel;
+      COUNTDOWN_CONFIG.message = nextLabel;
+      countdownTextCloud = buildCurvedTextAndBackdrop(COUNTDOWN_CONFIG, {
+        skipBackdrop: true,
+      }).textCloud;
+    }
+
     const cosTilt = Math.cos(TILT);
     const sinTilt = Math.sin(TILT);
 
@@ -856,12 +893,10 @@
 
     function render(t, angle, showText, showBackdrop) {
       zBuffer.fill(-Infinity);
-      cellGid.fill(255); // 255 = empty cell
+      cellGid.fill(255);
 
-      // Pass 1: Spinning 3D tree, gifts, snowfield, and border forest
       projectCloudIntoGrid(scene, t, angle, 97);
 
-      // Pass 2: Curved dark backdrop + high-legibility 3D text
       if (showText && textCloud.n > 0) {
         const textAngle = TEXT_CONFIG.rotateWithScene
           ? angle
@@ -873,7 +908,22 @@
         projectCloudIntoGrid(textCloud, t, textAngle, clamp(TEXT_CONFIG.textCellFill ?? 192, 97, 255));
       }
 
-      // Pass 3: Expand 5x7 ASCII glyph cells into the pixel buffer
+      if (showText && COUNTDOWN_CONFIG.enabled && countdownTextCloud.n > 0) {
+        const cdAngle = COUNTDOWN_CONFIG.rotateWithScene
+          ? angle
+          : Math.sin(t * 0.75) * COUNTDOWN_CONFIG.swayAmplitude;
+
+        if (showBackdrop && countdownBackdropCloud.n > 0) {
+          projectCloudIntoGrid(countdownBackdropCloud, t, cdAngle, 97);
+        }
+        projectCloudIntoGrid(
+          countdownTextCloud,
+          t,
+          cdAngle,
+          clamp(COUNTDOWN_CONFIG.textCellFill ?? 192, 97, 255)
+        );
+      }
+
       for (let row = 0; row < ROWS; row++) {
         const pyBase = row * CH;
         const cellRowOffset = row * COLS;
@@ -920,7 +970,6 @@
         }
       }
 
-      // Pass 4: Depth-aware falling snow
       const ca = Math.cos(angle);
       const sa = Math.sin(angle);
       for (let i = 0; i < NSNOW; i++) {
@@ -964,9 +1013,6 @@
       ctx.putImageData(imgData, 0, 0);
     }
 
-    // =========================================================================
-    // 11. INTERACTIVE CONTROLS (Buttons, Keyboard, & Touch/Mouse Drag)
-    // =========================================================================
     const state = {
       t: 0.0,
       angle: 0.0,
@@ -985,20 +1031,16 @@
     const btnBg = document.getElementById("btn-bg");
 
     function syncButtons() {
-      if (btnText) btnText.classList.toggle("active", state.showText);
-      if (btnBg) {
-        btnBg.classList.toggle("active", state.showText && state.showBackdrop);
-        btnBg.style.opacity = state.showText ? "1" : "0.4";
-      }
+      btnText?.classList.toggle("active", state.showText);
+      btnBg?.classList.toggle("active", state.showText && state.showBackdrop);
+      if (btnBg) btnBg.style.opacity = state.showText ? "1" : "0.4";
     }
     syncButtons();
 
     function togglePause() {
       state.paused = !state.paused;
-      if (btnPause) {
-        btnPause.textContent = state.paused ? "Resume" : "Pause";
-        btnPause.classList.toggle("active", state.paused);
-      }
+      if (btnPause) btnPause.textContent = state.paused ? "Resume" : "Pause";
+      btnPause?.classList.toggle("active", state.paused);
     }
 
     function replayScene() {
@@ -1008,7 +1050,7 @@
 
     function toggleAutoSpin() {
       state.autoSpin = !state.autoSpin;
-      if (btnSpin) btnSpin.classList.toggle("active", state.autoSpin);
+      btnSpin?.classList.toggle("active", state.autoSpin);
     }
 
     function toggleText() {
@@ -1029,7 +1071,6 @@
     btnBg?.addEventListener("click", toggleBackdrop);
 
     window.addEventListener("keydown", (e) => {
-      if (e.target.matches("button, a, input")) return;
       if (e.code === "Space") {
         e.preventDefault();
         togglePause();
@@ -1044,7 +1085,6 @@
       }
     });
 
-    // Pointer drag-to-spin with smooth inertia (desktop mouse + mobile touch)
     let isDragging = false;
     let lastPointerX = 0;
 
@@ -1074,15 +1114,13 @@
     canvas.addEventListener("pointerup", endDrag);
     canvas.addEventListener("pointercancel", endDrag);
 
-    // =========================================================================
-    // 12. MAIN ANIMATION LOOP
-    // =========================================================================
     function frame(now) {
       let dt = Math.min((now - state.last) / 1000, 0.1);
       state.last = now;
       if (state.paused) dt = 0.0;
 
       state.t += dt;
+      refreshCountdownIfNeeded();
 
       if (!isDragging) {
         const baseSpin = state.autoSpin ? 0.5 : 0.0;

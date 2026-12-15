@@ -2,6 +2,7 @@
   const tools = document.querySelector('#shared-tools');
   const embedded = window.parent !== window;
   if (embedded) document.body.classList.add('embedded-page');
+  
   tools.innerHTML = `
     <dialog id="settings-dialog" class="settings-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close settings">×</button><p class="eyebrow">DaG</p><h2>Settings</h2><p>Your preferences save on this device automatically.</p>
       <section class="settings-section clock-settings"><h3>Clock</h3><p>Time syncs automatically when an internet connection is available.</p><p id="clock-sync-status" class="quote-status" aria-live="polite">Checking time service…</p></section>
@@ -14,7 +15,7 @@
       <section class="settings-section progress-settings"><h3>Saved data</h3><p>Clear saved progress, themes, quotes, and preferences on this device.</p><button id="reset-all-progress" class="text-button danger-button" type="button">Reset all saved progress</button></section>
     </form></dialog>
     <aside id="music-player-panel" class="music-player-panel" hidden aria-label="Music player"><button id="stop-music" class="music-player-close" aria-label="Stop music and close player" title="Close player">×</button><div id="music-player"></div><audio id="music-audio" preload="none"></audio></aside>
-    <audio id="rain-audio" src="https://pub-d63cfb891fec4a8e9824d862eda97f51.r2.dev/rain.mp3" loop preload="none"></audio>
+    <audio id="rain-audio" src="https://audio-stream.vminhdang3.workers.dev/track=rain.mp3" loop preload="none"></audio>
     <div id="achievement-toasts" class="achievement-toasts" aria-live="polite" aria-atomic="false"></div>
     <dialog id="achievements-dialog" class="settings-dialog achievements-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close achievements">×</button><p class="eyebrow">MILESTONES</p><h2>Achievements</h2><p id="achievement-summary">0 unlocked</p><div id="achievement-gallery" class="achievement-gallery"></div></form></dialog>
     <dialog id="secret-ending-dialog" class="secret-ending-dialog"><form method="dialog"><p class="eyebrow">THE LAST SURVIVOR</p><h2>Somehow,<br><em>we're still here.</em></h2><p>The semester kept coming. You kept showing up in small ways. That counts as a kind of victory.</p><button class="primary-button">Back</button></form></dialog>`;

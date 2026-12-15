@@ -1,4 +1,3 @@
-// Starter quote lines. They rotate automatically every 12 seconds.
 window.SA_QUOTES = {
   defaultQuotes: [
     "Remember to eat, you are too thin.",

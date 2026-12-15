@@ -11,13 +11,13 @@
   const musicAudio = document.querySelector('#music-audio');
   let settings = SAStorage.get().audio;
 
-  const WORKER_BASE_URL = "https://audio-stream.vminhdang3.workers.dev";
+  const WORKER_BASE_URL = "https://audio-stream.vminhdang3.workers.dev"; // Change Cloudflare URL here
 
   const ambienceTracks = {
     rain: `${WORKER_BASE_URL}/?track=rain.mp3`,
-    christmas: `${WORKER_BASE_URL}/?track=christmas_music.mp3`,
+    christmas: `${WORKER_BASE_URL}/?track=christmas_music.mp3`, // change to your files name
   };
-  
+
   const savedTrack = SAStorage.get().preferences.ambientTrack;
   let activeTrack = Object.prototype.hasOwnProperty.call(ambienceTracks, savedTrack)
     ? savedTrack

@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#000">
-  <meta name="description" content="Sparkling Sparkling Sparkling.">
-  <title>Christmas Tree.</title>
+  <meta name="description" content="A full-screen ASCII Christmas tree with curved greeting and countdown text.">
+  <title>Christmas Tree</title>
   <link rel="stylesheet" href="./css/style.css">
   <style>
     * {
@@ -57,9 +57,9 @@
       display: flex;
       align-items: center;
       overflow: hidden;
+      border: 1px solid rgba(255,255,255,.18);
       border-radius: 999px;
       background: rgba(12,16,24,.78);
-      border: 1px solid rgba(255,255,255,.18);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       opacity: .12;
@@ -67,7 +67,6 @@
     }
 
     #back-tools:hover, #back-tools:focus-within { opacity: .9; }
-
     #back-tools a, #settings-button { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; color: #e2e8f0; font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-decoration: none; background: transparent; border: 0; }
     #back-tools a { padding: 0 13px; }
     #settings-button { width: 40px; border-left: 1px solid rgba(255,255,255,.18); cursor: pointer; font-size: 15px; }
@@ -145,17 +144,11 @@
 </head>
 <body class="christmas-page">
   <div id="back-tools"><a href="./index.html" aria-label="Back">← BACK</a><button id="settings-button" type="button" aria-label="Open settings" title="Settings">⚙</button></div>
-  <div id="stage">
-    <canvas id="canvas"></canvas>
-  </div>
-
+  <div id="stage"><canvas id="canvas"></canvas></div>
   <div id="hud">
     <button class="btn" id="ambient-mute" type="button" aria-label="Mute background sound">Mute</button>
-    <div class="kbd-hint">
-      <span>SPACE</span> pause &middot; <span>R</span> replay &middot; <span>T</span> text &middot; <span>B</span> bg &middot; <span>DRAG</span> spin
-    </div>
+    <div class="kbd-hint"><span>SPACE</span> pause · <span>R</span> replay · <span>T</span> text · <span>B</span> backdrop · <span>DRAG</span> spin</div>
   </div>
-
   <div id="shared-tools"></div>
   <p id="clock-sync-status" hidden></p>
   <script src="./js/quotes.js"></script>
@@ -163,6 +156,5 @@
   <script src="./js/site.js"></script>
   <script src="./js/audio.js"></script>
   <script src="./js/christmas_tree.js"></script>
-
 </body>
 </html>
