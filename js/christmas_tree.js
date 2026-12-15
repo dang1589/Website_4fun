@@ -9,7 +9,7 @@
       centerZ: 1.52,
       arcRadius: 5,
       maxArcDegrees: 94,
-      letterHeight: 0.25,
+      letterHeight: 0.20,
       extrudeDepth: 0.055,
 
       letterSpacing: 1.8,
@@ -41,17 +41,17 @@
       swayAmplitude: 0.055,
 
       offsetX: 0.0,
-      heightY: 0.29,            
+      heightY: 0.29,
       centerZ: 1.52,
       arcRadius: 5,
       maxArcDegrees: 94,
-      letterHeight: 0.2,       
-      extrudeDepth: 0.015,      
+      letterHeight: 0.16,
+      extrudeDepth: 0.025,
 
       fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-      letterSpacing: 4,       
-      strokeThicken: 0,         
-      textCellFill: 150,        
+      letterSpacing: 3.8,
+      strokeThicken: 0,
+      textCellFill: 125,
 
       frontColor: [255, 215, 100],
       backColor: [25, 42, 95],
@@ -65,11 +65,20 @@
       backdropPadX: 0.12,
       backdropPadY: 0.08,
       backdropGap: 0.055,
-      backdropTemplate: "00D 00H 00m 00s",
+      backdropTemplate: "00D 00H 00M 00S",
 
       buildStart: 3.95,
       buildDuration: 1.4,
       seed: 2026,
+    };
+
+    const SANTA_CONFIG = {
+      enabled: true,
+      angleDeg: 110,        
+      distance: 1.68,       
+      yawDeg: -16,          
+      scale: 1.0,           
+      delay: 3.8,          
     };
 
     const CW = 5;
@@ -209,6 +218,187 @@
         this.chunks = null;
         return { n, pos, col, t0, glyphIdx, glow };
       }
+    }
+
+    function addSanta(cloud, cfg) {
+      if (!cfg.enabled) return;
+
+      const ang = (cfg.angleDeg * Math.PI) / 180;
+      const yaw = (cfg.yawDeg * Math.PI) / 180;
+      const cyaw = Math.cos(yaw);
+      const syaw = Math.sin(yaw);
+      const s = cfg.scale ?? 1.0;
+
+      const bx = cfg.distance * Math.cos(ang);
+      const bz = cfg.distance * Math.sin(ang);
+
+      const COAT_RED = [228, 42, 48];
+      const FUR_WHITE = [245, 248, 255];
+      const BOOT_DARK = [34, 38, 48];
+      const SKIN = [248, 194, 162];
+      const SACK_BROWN = [162, 108, 62];
+
+      function plot(lx, ly, lz, color, jitterAmt = 0.07, glow = 0) {
+        const sx = lx * s;
+        const sy = ly * s;
+        const sz = lz * s;
+        const wx = sx * cyaw + sz * syaw + bx;
+        const wy = BASE_Y + sy;
+        const wz = -sx * syaw + sz * cyaw + bz;
+        const j = 1 + (rng() * 2 - 1) * jitterAmt;
+        const t0 = cfg.delay + clamp(ly, 0, 0.9) * 1.15 + rng() * 0.12;
+        cloud.addPoint(wx, wy, wz, color[0] * j, color[1] * j, color[2] * j, t0, glow);
+      }
+
+      function plotSphere(cx, cy, cz, radius, n, color, jitterAmt = 0.06, glow = 0) {
+        for (let i = 0; i < n; i++) {
+          let vx = randNormal();
+          let vy = randNormal();
+          let vz = randNormal();
+          const len = Math.hypot(vx, vy, vz) || 1;
+          vx /= len; vy /= len; vz /= len;
+          plot(cx + vx * radius, cy + vy * radius, cz + vz * radius, color, jitterAmt, glow);
+        }
+      }
+
+      function plotLimb(ax, ay, az, bx2, by2, bz2, rad, n, color) {
+        for (let i = 0; i < n; i++) {
+          const u = rng();
+          const a = rng() * 2 * Math.PI;
+          const r = rad * (0.75 + 0.25 * rng());
+          plot(
+            ax + (bx2 - ax) * u + r * Math.cos(a),
+            ay + (by2 - ay) * u + r * 0.35 * Math.sin(a),
+            az + (bz2 - az) * u + r * Math.sin(a),
+            color,
+            0.07
+          );
+        }
+      }
+
+      for (const side of [-1, 1]) {
+        const footX = side * 0.068;
+        for (let i = 0; i < 190; i++) {
+          const h = rng() * 0.11;
+          const a = rng() * 2 * Math.PI;
+          const r = 0.048 * (0.72 + 0.28 * rng());
+          plot(footX + r * Math.cos(a), h, 0.01 + r * Math.sin(a), BOOT_DARK, 0.08);
+        }
+        plotSphere(footX, 0.036, 0.042, 0.042, 85, BOOT_DARK, 0.08);
+      }
+
+      for (const side of [-1, 1]) {
+        const legX = side * 0.064;
+        for (let i = 0; i < 230; i++) {
+          const h = 0.10 + rng() * 0.16;
+          const a = rng() * 2 * Math.PI;
+          const r = 0.056 * (0.75 + 0.25 * rng());
+          plot(legX + r * Math.cos(a), h, r * Math.sin(a), COAT_RED, 0.08);
+        }
+      }
+
+      for (let i = 0; i < 1750; i++) {
+        const u = rng();
+        const y = 0.24 + u * 0.32;
+        const a = rng() * 2 * Math.PI;
+        const profile = 0.155 + 0.042 * Math.sin(u * Math.PI) - 0.035 * Math.pow(u, 2.2);
+        const r = profile * (0.86 + 0.14 * rng());
+        plot(r * Math.cos(a), y, r * Math.sin(a), COAT_RED, 0.08);
+      }
+
+      for (let i = 0; i < 320; i++) {
+        const a = rng() * 2 * Math.PI;
+        const y = 0.245 + (rng() - 0.5) * 0.032;
+        const r = 0.162 + (rng() - 0.5) * 0.015;
+        plot(r * Math.cos(a), y, r * Math.sin(a), FUR_WHITE, 0.05);
+      }
+      for (let i = 0; i < 180; i++) {
+        const u = rng();
+        const y = 0.25 + u * 0.30;
+        const profile = 0.160 + 0.042 * Math.sin(u * Math.PI) - 0.035 * Math.pow(u, 2.2);
+        const lx = (rng() - 0.5) * 0.038;
+        plot(lx, y, profile + 0.008, FUR_WHITE, 0.05);
+      }
+      for (let i = 0; i < 220; i++) {
+        const a = rng() * 2 * Math.PI;
+        const y = 0.555 + (rng() - 0.5) * 0.028;
+        const r = 0.118 + (rng() - 0.5) * 0.016;
+        plot(r * Math.cos(a), y, r * Math.sin(a), FUR_WHITE, 0.05);
+      }
+
+      for (let i = 0; i < 360; i++) {
+        const a = rng() * 2 * Math.PI;
+        const y = 0.388 + (rng() - 0.5) * 0.044;
+        const r = 0.197 + (rng() - 0.5) * 0.008;
+        plot(r * Math.cos(a), y, r * Math.sin(a), BOOT_DARK, 0.06);
+      }
+      for (let i = 0; i < 150; i++) {
+        const lx = (rng() - 0.5) * 0.072;
+        const ly = 0.388 + (rng() - 0.5) * 0.056;
+        if (Math.abs(lx) < 0.016 && Math.abs(ly - 0.388) < 0.013) continue; 
+        plot(lx, ly, 0.204, GOLD, 0.05, 1);
+      }
+
+      plotLimb(0.15, 0.51, 0.00, 0.23, 0.58, 0.03, 0.042, 160, COAT_RED);
+      plotLimb(0.23, 0.58, 0.03, 0.26, 0.67, 0.05, 0.038, 150, COAT_RED);
+      plotSphere(0.255, 0.655, 0.048, 0.044, 95, FUR_WHITE, 0.05);
+      plotSphere(0.268, 0.700, 0.055, 0.040, 110, COAT_RED, 0.06);
+
+      plotLimb(-0.15, 0.50, 0.00, -0.22, 0.38, -0.02, 0.040, 180, COAT_RED);
+      plotSphere(-0.222, 0.365, -0.022, 0.042, 85, FUR_WHITE, 0.05);
+      plotSphere(-0.228, 0.330, -0.020, 0.038, 95, COAT_RED, 0.06);
+
+      for (let i = 0; i < 520; i++) {
+        let vx = randNormal();
+        let vy = randNormal();
+        let vz = randNormal();
+        const len = Math.hypot(vx, vy, vz) || 1;
+        vx /= len; vy /= len; vz /= len;
+        const rad = 0.115 * (0.85 + 0.15 * rng());
+        plot(-0.245 + vx * rad, 0.125 + vy * (rad * 1.15), -0.035 + vz * rad, SACK_BROWN, 0.09);
+      }
+      plotSphere(-0.235, 0.275, -0.028, 0.045, 90, SACK_BROWN, 0.08);
+      for (let i = 0; i < 85; i++) {
+        const a = rng() * 2 * Math.PI;
+        plot(-0.235 + 0.044 * Math.cos(a), 0.252 + (rng() - 0.5) * 0.016, -0.028 + 0.044 * Math.sin(a), GOLD, 0.05, 1);
+      }
+
+      plotSphere(0.0, 0.645, 0.004, 0.092, 420, SKIN, 0.04);
+
+      for (let i = 0; i < 520; i++) {
+        const u = rng(); 
+        const spread = (1 - u * 0.62) * 0.095;
+        const lx = (rng() - 0.5) * 2 * spread;
+        const ly = 0.635 - u * 0.175;
+        const lz = 0.078 + Math.sin(u * Math.PI) * 0.042 + (1 - Math.abs(lx) / 0.1) * 0.022;
+        plot(lx, ly, lz, FUR_WHITE, 0.04);
+      }
+      
+      for (const side of [-1, 1]) {
+        plotSphere(side * 0.028, 0.626, 0.098, 0.024, 55, FUR_WHITE, 0.04);
+      }
+      
+      plotSphere(0.0, 0.646, 0.104, 0.020, 65, [238, 92, 92], 0.04);
+      for (const side of [-1, 1]) {
+        plotSphere(side * 0.032, 0.668, 0.088, 0.013, 35, BOOT_DARK, 0.03);
+      }
+
+      for (let i = 0; i < 240; i++) {
+        const a = rng() * 2 * Math.PI;
+        const y = 0.708 + (rng() - 0.5) * 0.028;
+        const r = 0.098 + (rng() - 0.5) * 0.014;
+        plot(r * Math.cos(a), y, 0.004 + r * Math.sin(a), FUR_WHITE, 0.04);
+      }
+      for (let i = 0; i < 420; i++) {
+        const u = rng();
+        const a = rng() * 2 * Math.PI;
+        const rad = 0.092 * (1 - u * 0.88) * (0.82 + 0.18 * rng());
+        const spineX = -0.115 * Math.pow(u, 1.7);
+        const spineY = 0.715 + 0.155 * Math.sin(u * Math.PI * 0.72);
+        const spineZ = 0.004 - 0.045 * Math.pow(u, 1.5);
+        plot(spineX + rad * Math.cos(a), spineY + rad * 0.4 * Math.sin(a), spineZ + rad * Math.sin(a), COAT_RED, 0.07);
+      }
+      plotSphere(-0.122, 0.812, -0.045, 0.034, 120, [252, 252, 255], 0.04, 1);
     }
 
     function buildScene() {
@@ -465,6 +655,8 @@
         cloud.addSphere(cx, BASE_Y + postH + 0.06, cz, 0.075, 130, [255, 215, 95], delay + 0.45, 1);
       }
 
+      addSanta(cloud, SANTA_CONFIG);
+
       return cloud.finish();
     }
 
@@ -654,7 +846,6 @@
         const bgHalfH = (inkH * pixelH) * 0.5 + cfg.backdropPadY;
         const bgNormalOffset = -(cfg.extrudeDepth + cfg.backdropGap);
 
-        // Dense U/V grid so compact plaques never leave #000 pinholes
         const bgArcLength = R * (bgHalfArc * 2);
         const bgTotalH = bgHalfH * 2;
         const stepsU = Math.max(115, Math.ceil(bgArcLength * 180));
