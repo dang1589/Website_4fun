@@ -1,37 +1,35 @@
     const TEXT_CONFIG = {
       enabled: true,
-      message: "MERRY CHRISTMAS :3",
+      message: "Merry Christmas :3",
       rotateWithScene: false,
       swayAmplitude: 0.055,
 
       offsetX: 0.0,
-      heightY: 0.8,
+      heightY: 0.78,
       centerZ: 1.52,
       arcRadius: 5,
       maxArcDegrees: 94,
-      letterHeight: 0.20,
-      extrudeDepth: 0.055,
+      letterHeight: 0.31,
+      extrudeDepth: 0.04,
 
-      letterSpacing: 1.8,
-      strokeThicken: 0.005,
-      textCellFill: 100,
+      fontFamily: '"Great Vibes", "Dancing Script", "Brush Script MT", "Apple Chancery", cursive',
+      fontWeight: "400",
+      rasterFontPx: 110,
 
       frontColor: [255, 255, 255],
       backColor: [25, 42, 95],
-      letterTwinkle: false,
 
       backdropEnabled: true,
       backdropColor: [10, 14, 28],
       backdropBorderEnabled: true,
       backdropBorderColor: [220, 175, 70],
-      backdropBorderThickness: 0.020,
-      backdropPadX: 0.16,
-      backdropPadY: 0.14,
-      backdropGap: 0.06,
+      backdropBorderThickness: 0.009,
+      backdropPadX: 0.12,
+      backdropPadY: 0.06,
+      backdropGap: 0.055,
 
       buildStart: 3.5,
-      buildDuration: 1.7,
-      seed: 101,
+      buildDuration: 1.4,
     };
 
     const COUNTDOWN_CONFIG = {
@@ -41,44 +39,41 @@
       swayAmplitude: 0.055,
 
       offsetX: 0.0,
-      heightY: 0.29,
+      heightY: 0.32,
       centerZ: 1.52,
       arcRadius: 5,
       maxArcDegrees: 94,
-      letterHeight: 0.16,
+      letterHeight: 0.1,
       extrudeDepth: 0.025,
 
-      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-      letterSpacing: 3.8,
-      strokeThicken: 0,
-      textCellFill: 125,
+      fontFamily: '"Dancing Script", "Great Vibes", "Brush Script MT", "Lucida Handwriting", cursive',
+      fontWeight: "700",
+      rasterFontPx: 92,
 
       frontColor: [255, 215, 100],
       backColor: [25, 42, 95],
-      letterTwinkle: false,
 
       backdropEnabled: true,
       backdropColor: [10, 14, 28],
       backdropBorderEnabled: true,
       backdropBorderColor: [220, 175, 70],
-      backdropBorderThickness: 0.016,
-      backdropPadX: 0.12,
-      backdropPadY: 0.08,
-      backdropGap: 0.055,
-      backdropTemplate: "00D 00H 00M 00S",
+      backdropBorderThickness: 0.008,
+      backdropPadX: 0.095,
+      backdropPadY: 0.045,
+      backdropGap: 0.05,
+      backdropTemplate: "00d 00h 00m 00s",
 
       buildStart: 3.95,
-      buildDuration: 1.4,
-      seed: 2026,
+      buildDuration: 1.2,
     };
 
     const SANTA_CONFIG = {
       enabled: true,
-      angleDeg: 110,        
-      distance: 1.68,       
-      yawDeg: -16,          
-      scale: 1.0,           
-      delay: 3.8,          
+      angleDeg: 110,
+      distance: 1.68,
+      yawDeg: -16,
+      scale: 1.0,
+      delay: 5.8,
     };
 
     const CW = 5;
@@ -335,7 +330,7 @@
       for (let i = 0; i < 150; i++) {
         const lx = (rng() - 0.5) * 0.072;
         const ly = 0.388 + (rng() - 0.5) * 0.056;
-        if (Math.abs(lx) < 0.016 && Math.abs(ly - 0.388) < 0.013) continue; 
+        if (Math.abs(lx) < 0.016 && Math.abs(ly - 0.388) < 0.013) continue;
         plot(lx, ly, 0.204, GOLD, 0.05, 1);
       }
 
@@ -366,18 +361,16 @@
       plotSphere(0.0, 0.645, 0.004, 0.092, 420, SKIN, 0.04);
 
       for (let i = 0; i < 520; i++) {
-        const u = rng(); 
+        const u = rng();
         const spread = (1 - u * 0.62) * 0.095;
         const lx = (rng() - 0.5) * 2 * spread;
         const ly = 0.635 - u * 0.175;
         const lz = 0.078 + Math.sin(u * Math.PI) * 0.042 + (1 - Math.abs(lx) / 0.1) * 0.022;
         plot(lx, ly, lz, FUR_WHITE, 0.04);
       }
-      
       for (const side of [-1, 1]) {
         plotSphere(side * 0.028, 0.626, 0.098, 0.024, 55, FUR_WHITE, 0.04);
       }
-      
       plotSphere(0.0, 0.646, 0.104, 0.020, 65, [238, 92, 92], 0.04);
       for (const side of [-1, 1]) {
         plotSphere(side * 0.032, 0.668, 0.088, 0.013, 35, BOOT_DARK, 0.03);
@@ -660,246 +653,120 @@
       return cloud.finish();
     }
 
-    const sharedOffscreen = document.createElement("canvas");
-    const sharedOctx = sharedOffscreen.getContext("2d", { willReadFrequently: true });
+    function createTextStripRenderer(cfg) {
+      const scratch = document.createElement("canvas");
+      const sctx = scratch.getContext("2d", { willReadFrequently: true });
+      const frontCanvas = document.createElement("canvas");
+      const frontCtx = frontCanvas.getContext("2d");
+      const shadowCanvas = document.createElement("canvas");
+      const shadowCtx = shadowCanvas.getContext("2d");
 
-    function buildCurvedTextAndBackdrop(cfg, options = {}) {
-      const { skipBackdrop = false } = options;
-      const localRng = createRng(cfg.seed ?? 42);
-      const localUniform = (min, max) => min + (max - min) * localRng();
+      const state = {
+        message: "",
+        aspect: 1,
+        templateWidthRatio: 0,
+      };
 
-      const textCloud = new Cloud();
-      const backdropCloud = new Cloud();
+      function measureInkBounds(text, fontStack, fontPx) {
+        sctx.font = fontStack;
+        const estW = Math.ceil(sctx.measureText(text).width);
+        const pad = Math.ceil(fontPx * 0.75);
+        const sw = Math.max(32, estW + pad * 2);
+        const sh = Math.ceil(fontPx * 2.2) + pad * 2;
 
-      const lines = (cfg.message || "")
-        .split("\n")
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0);
+        scratch.width = sw;
+        scratch.height = sh;
+        sctx.clearRect(0, 0, sw, sh);
+        sctx.font = fontStack;
+        sctx.textAlign = "center";
+        sctx.textBaseline = "middle";
+        sctx.fillStyle = "#ffffff";
+        sctx.fillText(text, sw * 0.5, sh * 0.5);
 
-      if (!lines.length) {
-        return { textCloud: textCloud.finish(), backdropCloud: backdropCloud.finish() };
-      }
-
-      const fontPx = 26;
-      const spacing = cfg.letterSpacing ?? 3.5;
-      const strokeW = cfg.strokeThicken ?? 1.35;
-      const lineStep = Math.round(fontPx * 1.32);
-      const family = cfg.fontFamily || '"Segoe UI", "Helvetica Neue", Arial, sans-serif';
-      const fontStack = `400 ${fontPx}px ${family}`;
-
-      const off = sharedOffscreen;
-      const octx = sharedOctx;
-      octx.font = fontStack;
-
-      function measureSpacedLine(line) {
-        const chars = Array.from(line);
-        let w = 0;
-        for (let i = 0; i < chars.length; i++) {
-          w += octx.measureText(chars[i]).width;
-          if (i < chars.length - 1) w += spacing;
-        }
-        return w;
-      }
-
-      const lineWidths = lines.map(measureSpacedLine);
-      const maxLineW = Math.max(...lineWidths, 1);
-      const pad = 12;
-
-      off.width = Math.ceil(maxLineW) + pad * 2;
-      off.height = Math.ceil(fontPx + (lines.length - 1) * lineStep) + pad * 2 + 8;
-
-      octx.clearRect(0, 0, off.width, off.height);
-      octx.font = fontStack;
-      octx.fillStyle = "#ffffff";
-      octx.strokeStyle = "#ffffff";
-      octx.lineWidth = strokeW;
-      octx.lineJoin = "round";
-      octx.textBaseline = "middle";
-      octx.textAlign = "left";
-
-      const firstBaselineY = pad + fontPx * 0.55;
-      for (let li = 0; li < lines.length; li++) {
-        const chars = Array.from(lines[li]);
-        let cursorX = (off.width - lineWidths[li]) * 0.5;
-        const y = firstBaselineY + li * lineStep;
-
-        for (let ci = 0; ci < chars.length; ci++) {
-          const ch = chars[ci];
-          if (strokeW > 0) octx.strokeText(ch, cursorX, y);
-          octx.fillText(ch, cursorX, y);
-          cursorX += octx.measureText(ch).width + spacing;
-        }
-      }
-
-      const pixels = octx.getImageData(0, 0, off.width, off.height).data;
-      const litPixels = [];
-      let minX = off.width, maxX = -1, minY = off.height, maxY = -1;
-
-      for (let y = 0; y < off.height; y++) {
-        for (let x = 0; x < off.width; x++) {
-          const alpha = pixels[(y * off.width + x) * 4 + 3];
-          if (alpha >= 145) {
-            litPixels.push([x, y]);
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-          }
-        }
-      }
-
-      if (!litPixels.length) {
-        return { textCloud: textCloud.finish(), backdropCloud: backdropCloud.finish() };
-      }
-
-      const inkW = Math.max(1, maxX - minX + 1);
-      const inkH = Math.max(1, maxY - minY + 1);
-      const centerY = (minY + maxY + 1) * 0.5;
-
-      const singleLineRefPx = fontPx * 0.74;
-      const multiFactor = 1 + (lines.length - 1) * 1.32;
-      const refH = Math.max(inkH, singleLineRefPx * multiFactor);
-      const targetWorldH = cfg.letterHeight * multiFactor;
-
-      const R = cfg.arcRadius;
-      const ox = cfg.offsetX || 0;
-      const maxArcRad = (cfg.maxArcDegrees * Math.PI) / 180;
-      const idealArcRad = (targetWorldH * (inkW / refH)) / R;
-      const arcRad = Math.min(maxArcRad, idealArcRad);
-      const halfArc = arcRad * 0.5;
-
-      const fitScale = idealArcRad > maxArcRad ? maxArcRad / idealArcRad : 1.0;
-      const verticalScale = Math.max(0.86, fitScale);
-      const pixelH = (targetWorldH * verticalScale) / refH;
-
-      function arcPoint(theta, normalOffset) {
-        const sinT = Math.sin(theta);
-        const cosT = Math.cos(theta);
-        const arcX = ox + R * sinT;
-        const arcZ = cfg.centerZ + R * (1 - cosT);
-        return [arcX - sinT * normalOffset, arcZ + cosT * normalOffset];
-      }
-
-      const subOffsets = [
-        [0.25, 0.25],
-        [0.75, 0.25],
-        [0.25, 0.75],
-        [0.75, 0.75],
-      ];
-      const twinkleFlag = cfg.letterTwinkle ? 1 : 0;
-
-      for (let idx = 0; idx < litPixels.length; idx++) {
-        const x = litPixels[idx][0];
-        const y = litPixels[idx][1];
-        const localX = x - minX;
-        const localY = y - centerY;
-
-        const uCenter = ((localX + 0.5) / inkW) * 2 - 1;
-        const inwardProgress = 1.0 - Math.abs(uCenter);
-        const baseT0 = cfg.buildStart + 0.12 + inwardProgress * cfg.buildDuration;
-
-        for (let s = 0; s < 4; s++) {
-          const u = ((localX + subOffsets[s][0]) / inkW) * 2 - 1;
-          const theta = u * halfArc;
-          const [px, pz] = arcPoint(theta, 0.02);
-          const py = cfg.heightY - (localY + subOffsets[s][1] - 0.5) * pixelH;
-
-          textCloud.addPoint(
-            px, py, pz,
-            cfg.frontColor[0],
-            cfg.frontColor[1],
-            cfg.frontColor[2],
-            baseT0 + localRng() * 0.08,
-            twinkleFlag
-          );
-        }
-
-        if (cfg.extrudeDepth > 0) {
-          const u = ((localX + 0.5) / inkW) * 2 - 1;
-          const theta = u * halfArc;
-          const [px, pz] = arcPoint(theta, -cfg.extrudeDepth);
-          const py = cfg.heightY - localY * pixelH - pixelH * 0.85;
-
-          textCloud.addPoint(
-            px, py, pz,
-            cfg.backColor[0],
-            cfg.backColor[1],
-            cfg.backColor[2],
-            baseT0 + 0.05 + localRng() * 0.08,
-            0
-          );
-        }
-      }
-
-      if (!skipBackdrop) {
-        let spanHalfArc = halfArc;
-        if (cfg.backdropTemplate) {
-          octx.font = fontStack;
-          const tmplW = measureSpacedLine(cfg.backdropTemplate);
-          const tmplIdealArc = (targetWorldH * (tmplW / refH)) / R;
-          const tmplHalfArc = Math.min(maxArcRad, tmplIdealArc) * 0.5;
-          spanHalfArc = Math.max(halfArc, tmplHalfArc);
-        }
-
-        const padRad = cfg.backdropPadX / R;
-        const bgHalfArc = spanHalfArc + padRad;
-        const bgHalfH = (inkH * pixelH) * 0.5 + cfg.backdropPadY;
-        const bgNormalOffset = -(cfg.extrudeDepth + cfg.backdropGap);
-
-        const bgArcLength = R * (bgHalfArc * 2);
-        const bgTotalH = bgHalfH * 2;
-        const stepsU = Math.max(115, Math.ceil(bgArcLength * 180));
-        const stepsV = Math.max(38, Math.ceil(bgTotalH * 175));
-
-        const borderW = cfg.backdropBorderEnabled ? cfg.backdropBorderThickness : 0;
-        const borderRad = borderW / R;
-
-        for (let iu = 0; iu <= stepsU; iu++) {
-          const u = (iu / stepsU) * 2 - 1;
-          const theta = u * bgHalfArc;
-          const distFromEdgeX = (1 - Math.abs(u)) * bgHalfArc;
-
-          const inwardProgress = 1.0 - Math.abs(u);
-          const bgBaseT0 = cfg.buildStart + inwardProgress * cfg.buildDuration;
-
-          for (let iv = 0; iv <= stepsV; iv++) {
-            const v = (iv / stepsV) * 2 - 1;
-            const localY = v * bgHalfH;
-            const distFromEdgeY = bgHalfH - Math.abs(localY);
-
-            const cornerCut = cfg.backdropPadY * 0.35;
-            if (distFromEdgeX * R < cornerCut && distFromEdgeY < cornerCut) {
-              const dx = cornerCut - distFromEdgeX * R;
-              const dy = cornerCut - distFromEdgeY;
-              if (Math.hypot(dx, dy) > cornerCut) continue;
+        const data = sctx.getImageData(0, 0, sw, sh).data;
+        let minX = sw, maxX = -1, minY = sh, maxY = -1;
+        for (let y = 0; y < sh; y++) {
+          const rowOff = y * sw * 4;
+          for (let x = 0; x < sw; x++) {
+            if (data[rowOff + x * 4 + 3] > 10) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
             }
-
-            const isBorder =
-              borderW > 0 &&
-              (distFromEdgeY <= borderW || distFromEdgeX <= borderRad);
-
-            const jTheta = theta + (localRng() - 0.5) * ((bgHalfArc * 2) / stepsU) * 0.5;
-            const jY = cfg.heightY + localY + (localRng() - 0.5) * (bgTotalH / stepsV) * 0.5;
-            const [px, pz] = arcPoint(jTheta, bgNormalOffset + (isBorder ? 0.008 : 0));
-
-            const baseCol = isBorder ? cfg.backdropBorderColor : cfg.backdropColor;
-            const jitter = isBorder ? localUniform(0.94, 1.06) : localUniform(0.90, 1.10);
-
-            backdropCloud.addPoint(
-              px, jY, pz,
-              baseCol[0] * jitter,
-              baseCol[1] * jitter,
-              baseCol[2] * jitter,
-              bgBaseT0 + localRng() * 0.08,
-              0
-            );
           }
         }
+
+        if (maxX < minX || maxY < minY) {
+          return { sw, sh, minX: pad, maxX: sw - pad, minY: pad, maxY: sh - pad };
+        }
+        return { sw, sh, minX, maxX, minY, maxY };
       }
+
+      function update(message) {
+        const text = (message || "").trim();
+        state.message = text;
+        if (!text) return;
+
+        const fontPx = cfg.rasterFontPx ?? 96;
+        const weight = cfg.fontWeight ?? "400";
+        const family = cfg.fontFamily || '"Great Vibes", cursive';
+        const fontStack = `${weight} ${fontPx}px ${family}`;
+
+        const bounds = measureInkBounds(text, fontStack, fontPx);
+        const strokePad = Math.ceil(fontPx * 0.03) + 2;
+
+        const cropX = Math.max(0, bounds.minX - strokePad);
+        const cropY = Math.max(0, bounds.minY - strokePad);
+        const cropW = Math.min(bounds.sw - cropX, (bounds.maxX - bounds.minX + 1) + strokePad * 2);
+        const cropH = Math.min(bounds.sh - cropY, (bounds.maxY - bounds.minY + 1) + strokePad * 2);
+
+        frontCanvas.width = cropW;
+        frontCanvas.height = cropH;
+        shadowCanvas.width = cropW;
+        shadowCanvas.height = cropH;
+
+        state.aspect = cropW / Math.max(1, cropH);
+
+        if (cfg.backdropTemplate) {
+          const tb = measureInkBounds(cfg.backdropTemplate, fontStack, fontPx);
+          const tmplW = (tb.maxX - tb.minX + 1) + strokePad * 2;
+          state.templateWidthRatio = tmplW / Math.max(1, cropH);
+        } else {
+          state.templateWidthRatio = 0;
+        }
+
+        const drawX = bounds.sw * 0.5 - cropX;
+        const drawY = bounds.sh * 0.5 - cropY;
+
+        shadowCtx.clearRect(0, 0, cropW, cropH);
+        shadowCtx.font = fontStack;
+        shadowCtx.textAlign = "center";
+        shadowCtx.textBaseline = "middle";
+        const [br, bg, bb] = cfg.backColor;
+        shadowCtx.fillStyle = `rgb(${br}, ${bg}, ${bb})`;
+        shadowCtx.strokeStyle = `rgb(${br}, ${bg}, ${bb})`;
+        shadowCtx.lineWidth = Math.max(1, fontPx * 0.025);
+        shadowCtx.lineJoin = "round";
+        shadowCtx.strokeText(text, drawX, drawY);
+        shadowCtx.fillText(text, drawX, drawY);
+
+        frontCtx.clearRect(0, 0, cropW, cropH);
+        frontCtx.font = fontStack;
+        frontCtx.textAlign = "center";
+        frontCtx.textBaseline = "middle";
+        const [fr, fg, fb] = cfg.frontColor;
+        frontCtx.fillStyle = `rgb(${fr}, ${fg}, ${fb})`;
+        frontCtx.fillText(text, drawX, drawY);
+      }
+
+      update(cfg.message);
 
       return {
-        textCloud: textCloud.finish(),
-        backdropCloud: backdropCloud.finish(),
+        frontCanvas,
+        shadowCanvas,
+        state,
+        update,
       };
     }
 
@@ -909,7 +776,7 @@
       const day = now.getDate();
 
       if (month === 11 && day === 25) {
-        return "IT'S CHRISTMAS! :3";
+        return "It's Christmas! :3";
       }
 
       const targetYear = (month === 11 && day > 25) ? year + 1 : year;
@@ -923,7 +790,7 @@
       const seconds = totalSec % 60;
 
       const pad2 = (n) => (n < 10 ? `0${n}` : String(n));
-      return `${pad2(days)}D ${pad2(hours)}H ${pad2(minutes)}M ${pad2(seconds)}S`;
+      return `${pad2(days)}d ${pad2(hours)}h ${pad2(minutes)}m ${pad2(seconds)}s`;
     }
 
     const GLYPH_ROWS = {
@@ -965,8 +832,11 @@
       snowPhase[i] = randUniform(0, 6.28);
     }
 
+    const sceneBox = document.getElementById("scene-box");
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d", { alpha: false });
+    const textCanvas = document.getElementById("text-canvas");
+    const tctx = textCanvas.getContext("2d");
 
     let COLS = MAX_COLS;
     let W = COLS * CW;
@@ -1009,20 +879,42 @@
         cellB = new Uint8Array(NUM_CELLS);
         cellBgMul = new Uint8Array(NUM_CELLS);
       }
+
+      const fitScale = Math.min(vw / W, vh / H);
+      const boxW = Math.max(1, Math.round(W * fitScale));
+      const boxH = Math.max(1, Math.round(H * fitScale));
+      sceneBox.style.width = `${boxW}px`;
+      sceneBox.style.height = `${boxH}px`;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const targetTW = Math.round(boxW * dpr);
+      const targetTH = Math.round(boxH * dpr);
+      if (textCanvas.width !== targetTW || textCanvas.height !== targetTH) {
+        textCanvas.width = targetTW;
+        textCanvas.height = targetTH;
+      }
     }
 
     updateGridDimensions();
     window.addEventListener("resize", updateGridDimensions);
 
     const scene = buildScene();
-    const { textCloud, backdropCloud } = buildCurvedTextAndBackdrop(TEXT_CONFIG);
+    const mainStrip = createTextStripRenderer(TEXT_CONFIG);
 
     let activeCountdownLabel = getChristmasCountdownLabel();
     COUNTDOWN_CONFIG.message = activeCountdownLabel;
-    let {
-      textCloud: countdownTextCloud,
-      backdropCloud: countdownBackdropCloud,
-    } = buildCurvedTextAndBackdrop(COUNTDOWN_CONFIG);
+    const countdownStrip = createTextStripRenderer(COUNTDOWN_CONFIG);
+
+    if (document.fonts) {
+      Promise.allSettled([
+        document.fonts.load('400 110px "Great Vibes"'),
+        document.fonts.load('700 92px "Dancing Script"'),
+        document.fonts.ready,
+      ]).then(() => {
+        mainStrip.update(TEXT_CONFIG.message);
+        countdownStrip.update(activeCountdownLabel);
+      });
+    }
 
     function refreshCountdownIfNeeded() {
       if (!COUNTDOWN_CONFIG.enabled) return;
@@ -1030,9 +922,7 @@
       if (nextLabel === activeCountdownLabel) return;
       activeCountdownLabel = nextLabel;
       COUNTDOWN_CONFIG.message = nextLabel;
-      countdownTextCloud = buildCurvedTextAndBackdrop(COUNTDOWN_CONFIG, {
-        skipBackdrop: true,
-      }).textCloud;
+      countdownStrip.update(nextLabel);
     }
 
     const cosTilt = Math.cos(TILT);
@@ -1082,38 +972,180 @@
       }
     }
 
+    function drawSmoothCurvedBanner(cfg, strip, t, rotAngle, showBackdrop) {
+      if (!strip.state.message) return;
+
+      const rawProg = clamp((t - cfg.buildStart) / Math.max(0.01, cfg.buildDuration), 0, 1);
+      if (rawProg <= 0) return;
+      const reveal = 1 - Math.pow(1 - rawProg, 2.2);
+
+      const tw = textCanvas.width;
+      const th = textCanvas.height;
+      const ca = Math.cos(rotAngle);
+      const sa = Math.sin(rotAngle);
+
+      const R = cfg.arcRadius;
+      const ox = cfg.offsetX || 0;
+      const maxArcRad = (cfg.maxArcDegrees * Math.PI) / 180;
+
+      const worldH = cfg.letterHeight;
+      const idealArcRad = (worldH * strip.state.aspect) / R;
+      const arcRad = Math.min(maxArcRad, idealArcRad);
+      const halfArc = arcRad * 0.5;
+      const fitScale = idealArcRad > maxArcRad ? maxArcRad / idealArcRad : 1.0;
+      const effectiveHalfH = worldH * Math.max(0.86, fitScale) * 0.5;
+
+      function arcPoint(theta, normalOffset) {
+        const sinT = Math.sin(theta);
+        const cosT = Math.cos(theta);
+        const arcX = ox + R * sinT;
+        const arcZ = cfg.centerZ + R * (1 - cosT);
+        return [arcX - sinT * normalOffset, arcZ + cosT * normalOffset];
+      }
+
+      function projectPoint(px, py, pz) {
+        const rx = px * ca + pz * sa;
+        const rz = -px * sa + pz * ca;
+        const ty = py * cosTilt - rz * sinTilt;
+        const tz = py * sinTilt + rz * cosTilt;
+        const k = FOCAL / (CAM_DIST - tz);
+        const sx = ((halfW + rx * k) / W) * tw;
+        const sy = ((halfH - ty * k) / H) * th;
+        return [sx, sy, (k / H) * th];
+      }
+
+      if (showBackdrop) {
+        let spanHalfArc = halfArc;
+        if (strip.state.templateWidthRatio > 0) {
+          const tmplIdealArc = (worldH * strip.state.templateWidthRatio) / R;
+          const tmplHalfArc = Math.min(maxArcRad, tmplIdealArc) * 0.5;
+          spanHalfArc = Math.max(halfArc, tmplHalfArc);
+        }
+
+        const bgHalfArc = (spanHalfArc + cfg.backdropPadX / R) * reveal;
+        const bgHalfH = effectiveHalfH + cfg.backdropPadY;
+        const halfWWorld = R * bgHalfArc;
+        const bgNormal = -(cfg.extrudeDepth + cfg.backdropGap);
+
+        const rCorner = Math.min(cfg.backdropPadY * 0.55, bgHalfH * 0.35, halfWWorld * 0.25);
+        const straightHalfW = Math.max(0, halfWWorld - rCorner);
+        const straightHalfH = Math.max(0, bgHalfH - rCorner);
+
+        const perimeterPts = [];
+        const edgeSegs = 40;
+        const cornerSegs = 8;
+
+        function pushArcSurfacePt(sWorld, yLocal) {
+          const [bx, bz] = arcPoint(sWorld / R, bgNormal);
+          perimeterPts.push(projectPoint(bx, cfg.heightY + yLocal, bz));
+        }
+
+        for (let i = 0; i <= edgeSegs; i++) {
+          const u = i / edgeSegs;
+          pushArcSurfacePt(-straightHalfW + 2 * straightHalfW * u, bgHalfH);
+        }
+        for (let i = 1; i <= cornerSegs; i++) {
+          const a = (Math.PI * 0.5) * (1 - i / cornerSegs);
+          pushArcSurfacePt(straightHalfW + rCorner * Math.cos(a), straightHalfH + rCorner * Math.sin(a));
+        }
+        for (let i = 0; i <= cornerSegs; i++) {
+          const a = -(Math.PI * 0.5) * (i / cornerSegs);
+          pushArcSurfacePt(straightHalfW + rCorner * Math.cos(a), -straightHalfH + rCorner * Math.sin(a));
+        }
+        for (let i = 1; i <= edgeSegs; i++) {
+          const u = i / edgeSegs;
+          pushArcSurfacePt(straightHalfW - 2 * straightHalfW * u, -bgHalfH);
+        }
+        for (let i = 1; i <= cornerSegs; i++) {
+          const a = -Math.PI * 0.5 - (Math.PI * 0.5) * (i / cornerSegs);
+          pushArcSurfacePt(-straightHalfW + rCorner * Math.cos(a), -straightHalfH + rCorner * Math.sin(a));
+        }
+        for (let i = 0; i < cornerSegs; i++) {
+          const a = Math.PI - (Math.PI * 0.5) * (i / cornerSegs);
+          pushArcSurfacePt(-straightHalfW + rCorner * Math.cos(a), straightHalfH + rCorner * Math.sin(a));
+        }
+
+        tctx.save();
+        tctx.beginPath();
+        tctx.moveTo(perimeterPts[0][0], perimeterPts[0][1]);
+        for (let i = 1; i < perimeterPts.length; i++) {
+          tctx.lineTo(perimeterPts[i][0], perimeterPts[i][1]);
+        }
+        tctx.closePath();
+
+        const [cr, cg, cb] = cfg.backdropColor;
+        tctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, 0.90)`;
+        tctx.fill();
+
+        if (cfg.backdropBorderEnabled) {
+          const centerProj = projectPoint(ox, cfg.heightY, cfg.centerZ + bgNormal);
+          const borderPx = Math.max(1.25, cfg.backdropBorderThickness * centerProj[2]);
+          const [gr, gg, gb] = cfg.backdropBorderColor;
+          tctx.strokeStyle = `rgba(${gr}, ${gg}, ${gb}, 0.95)`;
+          tctx.lineWidth = borderPx;
+          tctx.lineJoin = "round";
+          tctx.stroke();
+        }
+        tctx.restore();
+      }
+
+      // 2. Smooth anti-aliased cursive text curved along the 3D cylinder
+      const visibleHalfArc = halfArc * reveal;
+      if (visibleHalfArc <= 0.001) return;
+
+      const slices = 56;
+      const srcW = strip.frontCanvas.width;
+      const srcH = strip.frontCanvas.height;
+      const uSpan = reveal;
+      const uStart = 0.5 - 0.5 * uSpan;
+
+      function renderCurvedStrip(imgCanvas, normalOffset, verticalShift) {
+        for (let i = 0; i < slices; i++) {
+          const f0 = i / slices;
+          const f1 = (i + 1) / slices;
+          const u0 = (f0 * 2 - 1) * reveal;
+          const u1 = (f1 * 2 - 1) * reveal;
+
+          const [x0, z0] = arcPoint(u0 * halfArc, normalOffset);
+          const [x1, z1] = arcPoint(u1 * halfArc, normalOffset);
+
+          const p0 = projectPoint(x0, cfg.heightY + verticalShift, z0);
+          const p1 = projectPoint(x1, cfg.heightY + verticalShift, z1);
+
+          const dx = p1[0] - p0[0];
+          const dy = p1[1] - p0[1];
+          const segLen = Math.hypot(dx, dy);
+          if (segLen < 0.25) continue;
+
+          const avgScale = (p0[2] + p1[2]) * 0.5;
+          const destH = effectiveHalfH * 2 * avgScale;
+          const angle2D = Math.atan2(dy, dx);
+
+          const sx = (uStart + f0 * uSpan) * srcW;
+          const sw = Math.max(0.5, (uSpan / slices) * srcW);
+
+          tctx.save();
+          tctx.translate(p0[0], p0[1]);
+          tctx.rotate(angle2D);
+          tctx.drawImage(imgCanvas, sx, 0, sw, srcH, -0.3, -destH * 0.5, segLen + 0.6, destH);
+          tctx.restore();
+        }
+      }
+
+      tctx.save();
+      tctx.globalAlpha = clamp(rawProg * 1.4, 0, 1);
+      if (cfg.extrudeDepth > 0) {
+        renderCurvedStrip(strip.shadowCanvas, -cfg.extrudeDepth, -effectiveHalfH * 0.06);
+      }
+      renderCurvedStrip(strip.frontCanvas, 0.02, 0);
+      tctx.restore();
+    }
+
     function render(t, angle, showText, showBackdrop) {
       zBuffer.fill(-Infinity);
       cellGid.fill(255);
 
       projectCloudIntoGrid(scene, t, angle, 97);
-
-      if (showText && textCloud.n > 0) {
-        const textAngle = TEXT_CONFIG.rotateWithScene
-          ? angle
-          : Math.sin(t * 0.75) * TEXT_CONFIG.swayAmplitude;
-
-        if (showBackdrop && backdropCloud.n > 0) {
-          projectCloudIntoGrid(backdropCloud, t, textAngle, 97);
-        }
-        projectCloudIntoGrid(textCloud, t, textAngle, clamp(TEXT_CONFIG.textCellFill ?? 192, 97, 255));
-      }
-
-      if (showText && COUNTDOWN_CONFIG.enabled && countdownTextCloud.n > 0) {
-        const cdAngle = COUNTDOWN_CONFIG.rotateWithScene
-          ? angle
-          : Math.sin(t * 0.75) * COUNTDOWN_CONFIG.swayAmplitude;
-
-        if (showBackdrop && countdownBackdropCloud.n > 0) {
-          projectCloudIntoGrid(countdownBackdropCloud, t, cdAngle, 97);
-        }
-        projectCloudIntoGrid(
-          countdownTextCloud,
-          t,
-          cdAngle,
-          clamp(COUNTDOWN_CONFIG.textCellFill ?? 192, 97, 255)
-        );
-      }
 
       for (let row = 0; row < ROWS; row++) {
         const pyBase = row * CH;
@@ -1202,6 +1234,21 @@
       }
 
       ctx.putImageData(imgData, 0, 0);
+
+      tctx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+      if (showText) {
+        const textAngle = TEXT_CONFIG.rotateWithScene
+          ? angle
+          : Math.sin(t * 0.75) * TEXT_CONFIG.swayAmplitude;
+        drawSmoothCurvedBanner(TEXT_CONFIG, mainStrip, t, textAngle, showBackdrop);
+
+        if (COUNTDOWN_CONFIG.enabled) {
+          const cdAngle = COUNTDOWN_CONFIG.rotateWithScene
+            ? angle
+            : Math.sin(t * 0.75) * COUNTDOWN_CONFIG.swayAmplitude;
+          drawSmoothCurvedBanner(COUNTDOWN_CONFIG, countdownStrip, t, cdAngle, showBackdrop);
+        }
+      }
     }
 
     const state = {
